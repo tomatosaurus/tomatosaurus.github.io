@@ -206,6 +206,34 @@ const tab = tabOf(category);
 	.prose :global(hr) {
 		margin: 2em 0;
 	}
+	/* Tables: framed cells and a tinted header, matching the code-block palette */
+	.prose :global(table) {
+		margin: 0 0 1.5em;
+		border-collapse: collapse;
+		font-size: 0.85em;
+		line-height: 1.5;
+	}
+	.prose :global(th),
+	.prose :global(td) {
+		padding: 0.6em 0.9em;
+		border: 1px solid #e3ded0;
+		text-align: left;
+		vertical-align: top;
+	}
+	.prose :global(th) {
+		background-color: #f8f6f0;
+		font-weight: 600;
+	}
+	.prose :global(tbody tr:nth-child(even)) {
+		background-color: #fcfbf8;
+	}
+	/* Narrow screens: scroll wide tables sideways instead of squeezing them */
+	@media (max-width: 720px) {
+		.prose :global(table) {
+			display: block;
+			overflow-x: auto;
+		}
+	}
 	/* Images: centered rows with a small gap around each (src/lib/image-size.ts) */
 	.prose :global(p.images) {
 		text-align: center;
