@@ -34,7 +34,7 @@ Gemini Context Caching comes in two forms: **Implicit Caching**, which the infra
 
 Support also differs by model generation, so check it during design. Gemini 3.8 Flash supports both Implicit and Explicit Caching, but the Gemini 4 family (Argon, Carbon, Hydrogen, Neon) currently supports **only Implicit Caching**.
 
-On the public roadmap, starting **January 12, 2027**, Gemini 4 Hydrogen and later models will add a **Cache Control** feature that lets you specify the cache target and TTL per request. When you use it, cache writes are billed at **1.5×** the base input price.
+According to [Google's context caching docs](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview), starting **January 12, 2027**, Gemini 4 Hydrogen and later models will support **cache control** with TTL configuration, letting you choose what to cache and how long it stays valid. Cache writes on these models are billed at **1.25×** the standard input token price by default, and longer retention costs more.
 
 The minimum prefix length that can be cached also varies by model:
 
