@@ -6,7 +6,24 @@ category: engineering
 tags: ['openai', 'gpt', 'llm', 'prompt-caching']
 ---
 
-OpenAI prompt caching reuses work when requests share the same prompt prefix. On GPT-5.6 and later models (Responses API), you control what gets cached with **cache breakpoints**. The rules make more sense once you see what is actually being cached, so this post starts there.
+OpenAI prompt caching reuses work when requests share the same prompt prefix. On GPT-5.6 and later models (Responses API), you control what gets cached with **cache breakpoints**. This post starts with why breakpoints exist at all, then covers what is actually being cached and why each rule follows from it.
+
+## Why use breakpoints at all?
+
+The simplest cache would store the entire prompt as one entry. That is inefficient, because real prompts are layered, and each layer changes at a different rate. Take a support agent:
+
+| Layer | Size | How often it changes |
+| --- | --- | --- |
+| A. System prompt and tool definitions | 8,000 tokens | Almost never |
+| B. This customer's documents | 20,000 tokens | Per customer |
+| C. Conversation so far | Grows each turn | Every turn |
+| D. The new question | 50 tokens | Every request |
+
+**With one cache entry for the whole prompt**, the entry ends after D. The next request has a different question, so the entry no longer matches, and the model recomputes all 28,000+ tokens from scratch. Worse, you pay to write a new 28,000-token entry on every request, and it is never read again. A 50-token change throws away the whole cache.
+
+**With breakpoints at the end of A, B, and C**, the cache is saved in layers. The next turn matches through C and computes only the new question. A different customer matches through A, so only B onward is recomputed. Each change costs only the layers after it.
+
+That is what a breakpoint is for. It marks the points where the prompt goes from "stays the same" to "changes," so the stable part can still be reused when the part after it changes.
 
 ## Why caching only works on a prefix
 
@@ -19,11 +36,11 @@ Attention is causal: each token's KV is computed from that token and **every tok
 
 That is why OpenAI matches the **whole rendered prefix** byte for byte, and why a change anywhere before a breakpoint invalidates that cache entry and every one after it. It is also why request settings such as `tools`, `text.format`, and `reasoning.effort` can break reuse: they change the prompt the prefix is matched against, even when your messages are identical.
 
-## What a breakpoint is, and why it exists
+## How lookup works
 
-A cache breakpoint marks the end of a prefix that OpenAI saves and reuses in later requests. On lookup, OpenAI walks back through the eligible breakpoints and uses the longest matching cached prefix.
+A cache breakpoint marks the end of a prefix that OpenAI saves and reuses in later requests. On lookup, OpenAI walks back through the eligible breakpoints and uses the longest matching cached prefix. That is how the layered example above falls back from C to B to A.
 
-Breakpoints exist because storing the KV for every possible prefix would be wasteful. Saving a cache entry costs memory, and OpenAI bills it: a **cache write** costs more than reading the same tokens uncached. A breakpoint is how you say "this exact prefix is worth paying to store, because I'll send it again."
+Why not save a cache entry after every token instead? Because storing KV costs memory, and OpenAI bills it: a **cache write** costs more than sending the same tokens uncached. A breakpoint is how you say "this exact prefix is worth paying to store, because I'll send it again."
 
 ## Why the pricing shapes the design
 
