@@ -112,8 +112,23 @@ The developer block is written once and read on later requests. The question aft
 - **Check that it works.** `usage.input_tokens_details.cached_tokens` counts tokens read from the cache, and `usage.input_tokens_details.cache_write_tokens` counts tokens written to it. Lots of writes with few reads means you are paying the premium without getting the discount.
 - **Older models (GPT-5.5 and earlier)** support only implicit caching and have no write charge. GPT-5.5 places implicit breakpoints every 2,048 tokens.
 
+## Does Gemini have cache breakpoints?
+
+Not in the same way. Gemini on Vertex AI caches prefixes too, but today you can't mark several boundaries inside one request the way OpenAI breakpoints allow.
+
+| | How the cache boundary is set |
+| --- | --- |
+| **Implicit Caching** | You set no boundary. Requests that share a prefix hit the cache automatically, on a best-effort basis. Google's advice is to put large, common content at the beginning of the prompt. |
+| **Explicit Caching** | You create a `CachedContent` object up front (system instruction, documents, tools) and reference it by resource name. The request's contents are appended after it. That works like **one fixed breakpoint** at the end of the cache. A request references one cache, so layering A / B / C means creating a separate cache for each combination. |
+| **Cache control (from January 12, 2027)** | Google's docs say Gemini Hydrogen and later models get cache control with TTL configuration, so you choose what to cache and how long it stays valid. Cache writes cost 1.25× the standard input price by default, and longer retention costs more. |
+
+Cache control is the closest Gemini feature to breakpoints. As of this writing, Google's docs don't name the API field, and they don't say whether you can set more than one boundary per request.
+
 ## Takeaway
 
 A cached prefix is only reusable if every token before the breakpoint is identical, and a write only pays off if it is read again. So keep stable content at the front, put breakpoints where reuse actually happens, and keep anything that changes per request after the last one.
 
-Reference: [OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
+References:
+
+- [OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
+- [Vertex AI context caching overview](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview)
