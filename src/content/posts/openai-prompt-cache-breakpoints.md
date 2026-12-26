@@ -1,7 +1,7 @@
 ---
 title: 'OpenAI Prompt Cache Breakpoints: Implicit vs. Explicit'
 description: 'What a cache breakpoint is in OpenAI prompt caching, why the prefix has to match exactly, when explicit breakpoints and the 12h TTL pay off, and why each rule exists.'
-pubDate: 2026-12-26
+pubDate: 2026-12-26T12:40:00Z
 category: engineering
 tags: ['openai', 'gpt', 'llm', 'prompt-caching']
 ---

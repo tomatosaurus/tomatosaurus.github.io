@@ -1,7 +1,7 @@
 ---
 title: 'Types of Software Testing and When to Run Them: Preventing Duplicate Payments'
 description: 'One duplicate-payment scenario, used to walk through the scope of unit, integration, system, and E2E tests, the order to run them in CI/CD, and how to pick performance and failure tests.'
-pubDate: 2026-12-26
+pubDate: 2026-12-26T12:49:00Z
 category: engineering
 tags: ['testing', 'ci-cd', 'e2e', 'payments', 'idempotency']
 ---

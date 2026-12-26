@@ -1,7 +1,7 @@
 ---
 title: 'Gemini Context Caching: How It Works and How to Design for ZDR'
 description: 'How Implicit and Explicit Context Caching work on Vertex AI, the EPHEMERAL and DURABLE cache tiers, and which cacheConfig to pick for strict Zero Data Retention or no data at rest.'
-pubDate: 2026-12-26
+pubDate: 2026-12-26T12:30:00Z
 category: engineering
 tags: ['gemini', 'vertex-ai', 'google-cloud', 'llm', 'context-caching', 'security', 'zdr']
 ---
